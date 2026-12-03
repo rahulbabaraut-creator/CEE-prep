@@ -1,0 +1,47 @@
+import { useMemo, useState } from 'react';
+import { BookOpen, Home, FlaskConical, Brain, Atom, Leaf, PawPrint, Search, Bell, Sun, Moon, ChevronRight, ChevronDown, Bookmark, ClipboardList, GraduationCap, Menu, X, CheckCircle2, CircleHelp, Clock3, Target, Sparkles, PanelLeftClose } from 'lucide-react';
+import { subjects, type Chapter } from './content';
+
+export default function App(){
+ const [activeSubject,setActiveSubject]=useState('physics'); const [activeChapter,setActiveChapter]=useState('mechanics-motion');
+ const [tab,setTab]=useState('Lesson'); const [selected,setSelected]=useState<Record<string,number>>({}); const [revealed,setRevealed]=useState<Record<string,boolean>>({});
+ const [query,setQuery]=useState(''); const [mobileNav,setMobileNav]=useState(false); const [dark,setDark]=useState(true);
+ const subject=subjects.find(s=>s.id===activeSubject)!; const chapter=subject.chapters.find(c=>c.id===activeChapter) || subject.chapters[0];
+ const allChapters=subjects.flatMap(s=>s.chapters.map(c=>({...c,subject:s.name,subjectId:s.id})));
+ const filtered=useMemo(()=>allChapters.filter(c=>(c.title+' '+c.subject+' '+c.subtitle).toLowerCase().includes(query.toLowerCase())),[query]);
+ const chooseSubject=(id:string)=>{const s=subjects.find(x=>x.id===id)!;setActiveSubject(id);setActiveChapter(s.chapters[0].id);setTab('Lesson');setMobileNav(false)};
+ const chooseChapter=(id:string)=>{setActiveChapter(id);setTab('Lesson')};
+ const icons:Record<string,any>={zoology:PawPrint,botany:Leaf,chemistry:FlaskConical,physics:Atom,mat:Brain};
+ const totalQuestions=subjects.reduce((n,s)=>n+s.chapters.reduce((m,c)=>m+c.mcqs.length,0),0);
+ return <div className={dark?'app':'app light'}>
+  <aside className={mobileNav?'sidebar open':'sidebar'}>
+   <div className="brand"><div className="brand-icon"><BookOpen size={24}/></div><div><b>StudySphere</b><small>CEE PREP</small></div><button className="mobile-close" onClick={()=>setMobileNav(false)}><X/></button></div>
+   <div className="nav-label">WORKSPACE</div>
+   <button className="nav-item active"><Home size={17}/>Dashboard</button>
+   <button className="nav-item" onClick={()=>document.getElementById('subjects')?.scrollIntoView({behavior:'smooth'})}><BookOpen size={17}/>Subjects</button>
+   <button className="nav-item" onClick={()=>setTab('Practice')}><Brain size={17}/>Practice MCQs</button>
+   <button className="nav-item" onClick={()=>setTab('Summary')}><Bookmark size={17}/>Revision notes</button>
+   <button className="nav-item" onClick={()=>setTab('Progress')}><Target size={17}/>Progress</button>
+   <div className="sidebar-bottom"><div className="exam-card"><GraduationCap size={22}/><b>MECEE-BL</b><span>Learn smart. Practice deeply. Aim high.</span><div className="exam-mini"><span>200 questions</span><span>3 hours</span></div></div><small className="version">MEC syllabus • Third revision 2026</small></div>
+  </aside>
+  <main className="main">
+   <header className="topbar"><button className="menu-btn" onClick={()=>setMobileNav(true)}><Menu/></button><div className="searchbox"><Search size={17}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search chapters, subjects and concepts..."/>{query&&<button onClick={()=>setQuery('')}>Clear</button>}{query&&<div className="search-results">{filtered.slice(0,7).map(c=><button key={c.id} onClick={()=>{setActiveSubject(c.subjectId);setActiveChapter(c.id);setQuery('')}}><span>{c.subject}</span><b>{c.title}</b></button>)}{filtered.length===0&&<p>No matching chapter found.</p>}</div>}</div><div className="top-actions"><button className="icon-btn" onClick={()=>setDark(!dark)} title="Toggle theme">{dark?<Sun size={18}/>:<Moon size={18}/>}</button><button className="icon-btn"><Bell size={18}/></button><div className="avatar">S</div></div></header>
+   <section className="welcome"><div><div className="eyebrow"><Sparkles size={14}/> YOUR MEDICAL ENTRANCE STUDY SPACE</div><h1>Learn. Explore. <span>Excel.</span></h1><p>Clear explanations from the basics to CEE-level mastery.</p><div className="welcome-tags"><span>Official MEC syllabus</span><span>Detailed lessons</span><span>Explained MCQs</span></div></div><div className="welcome-art"><div className="orbit o1"></div><div className="orbit o2"></div><div className="hero-symbol">✦</div><div className="hero-caption">KNOWLEDGE BUILDS CONFIDENCE</div></div></section>
+   <section className="stats"><div className="stat"><div className="stat-icon purple"><BookOpen/></div><div><b>5</b><span>Exam sections</span></div></div><div className="stat"><div className="stat-icon cyan"><ClipboardList/></div><div><b>200</b><span>Exam questions</span></div></div><div className="stat"><div className="stat-icon orange"><Target/></div><div><b>3 hrs</b><span>Exam duration</span></div></div><div className="stat"><div className="stat-icon green"><CheckCircle2/></div><div><b>−0.25</b><span>Wrong answer penalty</span></div></div></section>
+   <section className="section-head" id="subjects"><div><div className="eyebrow">YOUR CURRICULUM</div><h2>Explore subjects</h2><p>Choose a subject to open its chapters and start learning.</p></div><span className="section-meta">200-question blueprint</span></section>
+   <section className="subject-grid">{subjects.map(s=>{const Icon=icons[s.id];return <button key={s.id} className={'subject-card '+(activeSubject===s.id?'chosen':'')} onClick={()=>chooseSubject(s.id)} style={{'--subject':s.color} as React.CSSProperties}><div className="subject-icon"><Icon size={24}/></div><div className="subject-copy"><b>{s.name}</b><span>{s.count} syllabus units • {s.weight} questions</span></div><ChevronRight size={18}/></button>})}</section>
+   <section className="learning-layout">
+    <div className="chapter-panel"><div className="panel-title"><div><div className="eyebrow">STUDY LIBRARY</div><h3>{subject.name}</h3></div><span className="unit-count">{subject.weight} Qs</span></div>{subject.chapters.map((c,i)=><button key={c.id} onClick={()=>chooseChapter(c.id)} className={'chapter-link '+(chapter.id===c.id?'selected':'')}><span className="chapter-number">{String(i+1).padStart(2,'0')}</span><span>{c.title}</span><ChevronRight size={15}/></button>)}</div>
+    <div className="lesson-panel"><div className="lesson-top"><div className="crumb">Subjects <ChevronRight size={13}/> {subject.name} <ChevronRight size={13}/> {chapter.title}</div><div className="lesson-meta"><span><Clock3 size={14}/>{chapter.duration}</span><span><ClipboardList size={14}/>{chapter.mcqs.length} practice questions</span></div></div><div className="chapter-hero"><div><div className="eyebrow">CHAPTER {subject.chapters.findIndex(c=>c.id===chapter.id)+1}</div><h2>{chapter.title}</h2><p>{chapter.subtitle}</p></div><div className="chapter-emblem">{subject.icon}</div></div>
+     <div className="tabs">{['Lesson','Key Facts','Practice','Summary'].map(t=><button key={t} onClick={()=>setTab(t)} className={tab===t?'tab active-tab':'tab'}>{t}</button>)}</div>
+     {tab==='Lesson'&&<div className="lesson-content"><div className="learning-note"><Sparkles size={17}/><p><b>Start from the basics.</b> Read each explanation slowly. Learn the idea first, then memorize the key terms and equations.</p></div>{chapter.sections.map((sec,i)=><article className="lesson-section" key={sec.heading}><h3><span>{i+1}</span>{sec.heading}</h3><p>{sec.body}</p>{sec.bullets&&<ul>{sec.bullets.map(b=><li key={b}>{b}</li>)}</ul>}</article>)}<div className="complete-note"><CheckCircle2 size={18}/>You have reached the end of this lesson. Review the key facts and attempt the MCQs.</div><button className="primary-btn" onClick={()=>setTab('Practice')}>Practice this chapter <ChevronRight size={17}/></button></div>}
+     {tab==='Key Facts'&&<div className="fact-list">{chapter.facts.map((f,i)=><div className="fact" key={f}><span>{String(i+1).padStart(2,'0')}</span><p>{f}</p></div>)}</div>}
+     {tab==='Practice'&&<div className="quiz-content">{chapter.mcqs.map((q,i)=><div className="question-card" key={q.q}><div className="question-number">QUESTION {i+1} OF {chapter.mcqs.length}</div><h3>{q.q}</h3><div className="options">{q.options.map((o,j)=><button key={o} onClick={()=>{setSelected({...selected,[chapter.id+'-'+i]:j});setRevealed({...revealed,[chapter.id+'-'+i]:true})}} className={'option '+(revealed[chapter.id+'-'+i]?(j===q.answer?'correct':selected[chapter.id+'-'+i]===j?'wrong':''):'') }><span>{String.fromCharCode(65+j)}</span>{o}{revealed[chapter.id+'-'+i]&&j===q.answer&&<CheckCircle2 size={17}/>}</button>)}</div>{revealed[chapter.id+'-'+i]&&<div className="explanation"><b>{selected[chapter.id+'-'+i]===q.answer?'Correct!':'Explanation'}</b><p>{q.explanation}</p></div>}</div>)}</div>}
+     {tab==='Summary'&&<div className="summary-content"><h3>Chapter revision sheet</h3><p className="muted">Use these points for a quick final review after completing the detailed lesson.</p>{chapter.facts.map((f,i)=><div className="summary-line" key={f}><CheckCircle2 size={16}/>{f}</div>)}</div>}
+     {tab==='Progress'&&<div className="summary-content"><h3>Your learning progress</h3><p className="muted">Practice questions available in this starter content: {totalQuestions}. Progress is kept for this session.</p></div>}
+    </div>
+   </section>
+   <footer>StudySphere CEE <span>Independent study resource • Always check official MEC notices</span></footer>
+  </main>
+ </div>
+}
