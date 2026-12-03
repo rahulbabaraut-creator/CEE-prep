@@ -43,3 +43,19 @@
 .tutor-config{margin-top:10px}
 .tabs{overflow-x:auto}.tab{white-space:nowrap}
 @media(max-width:850px){.visual-learning,.notes-workspace,.tutor-workspace{padding:15px}.chat-messages{height:300px}.diagram-card svg{min-height:130px}}
+
+/* Three-dimensional scientific learning lab */
+.three-stage{height:390px;position:relative;overflow:hidden;border:1px solid #37365f;border-radius:16px;background:#10142a}
+.three-canvas{position:absolute;inset:0;width:100%;height:100%}.three-canvas canvas{display:block;width:100%;height:100%;outline:none}
+.three-overlay{position:absolute;top:13px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+.three-overlay span{font-size:9px;letter-spacing:1.5px;color:#c9bbff;background:#211a43dd;border:1px solid #57458a;padding:6px 9px;border-radius:20px}
+.three-overlay button{pointer-events:auto;border:1px solid #51457a;background:#211a43dd;color:#e3dcff;padding:7px 10px;border-radius:9px;font-size:10px;cursor:pointer}
+.three-hint{position:absolute;bottom:12px;right:14px;color:#9da3c6;font-size:10px;pointer-events:none}
+.structure-labels{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.structure-labels>div{display:flex;align-items:center;gap:7px;padding:8px 11px;background:#171a36;border:1px solid #33365b;border-radius:9px;color:#d9d9ed;font-size:10px}
+.structure-labels i{width:8px;height:8px;border-radius:50%}
+.diagram-title{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.diagram-card svg{display:block;width:100%;height:auto;max-height:360px;margin:10px auto}
+.diagram-card svg text{font-family:'DM Sans',sans-serif}
+.visual-disclaimer{font-size:10px;color:#888eaf;line-height:1.6;margin:12px 2px}
+@media(max-width:700px){.three-stage{height:300px}.diagram-card svg{min-height:180px}.visual-chip{font-size:9px}}
